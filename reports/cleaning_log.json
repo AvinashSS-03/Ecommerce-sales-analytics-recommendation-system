@@ -1,0 +1,12 @@
+{
+  "raw_rows": 541909,
+  "removed_exact_duplicates": 5268,
+  "removed_non_positive_price": 2512,
+  "removed_non_product_codes": 2921,
+  "clean_rows": 531208,
+  "dataset_transactions": 531208,
+  "dataset_sales": 522540,
+  "dataset_returns": 8668,
+  "dataset_customers": 399659,
+  "dataset_interactions": 391153
+}

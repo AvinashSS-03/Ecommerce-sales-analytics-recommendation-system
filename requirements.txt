@@ -1,0 +1,16 @@
+# Phase 1
+pandas>=2.2
+numpy>=1.26
+openpyxl>=3.1
+jupyter>=1.0
+pytest>=8.0
+# Later phases
+matplotlib>=3.8
+seaborn>=0.13
+scikit-learn>=1.4
+scipy>=1.11
+SQLAlchemy>=2.0
+PyMySQL>=1.1
+python-dotenv>=1.0
+streamlit>=1.35
+joblib>=1.3

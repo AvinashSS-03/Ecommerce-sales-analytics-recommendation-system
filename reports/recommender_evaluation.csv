@@ -1,0 +1,5 @@
+protocol,model,users,precision,recall,hit_rate,ndcg,coverage
+new items only,item_cf,1860,0.0942,0.0438,0.4656,0.108,0.4508
+new items only,popularity,1860,0.0469,0.0168,0.3231,0.0502,0.0184
+repeats allowed,item_cf,1919,0.213,0.0719,0.6326,0.2244,0.5382
+repeats allowed,popularity,1919,0.1022,0.0295,0.5513,0.1114,0.0029
