@@ -1,4 +1,4 @@
-"""Phase 11: Streamlit app. Loads saved files and models; never retrains."""
+"""Streamlit app. Loads saved files and models; never retrains."""
 import joblib
 import pandas as pd
 import streamlit as st

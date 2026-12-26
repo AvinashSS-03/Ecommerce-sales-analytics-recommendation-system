@@ -1,4 +1,4 @@
-"""Phase 3: row-level features. None of them uses future rows, so they cannot leak."""
+"""Row-level transaction and calendar features."""
 import pandas as pd
 
 

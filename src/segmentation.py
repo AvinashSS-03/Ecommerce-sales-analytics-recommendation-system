@@ -1,4 +1,4 @@
-"""Phase 7: K-Means segmentation. Unsupervised, so there is no accuracy score."""
+"""K-Means segmentation. Unsupervised, so there is no accuracy score."""
 import joblib
 import matplotlib
 matplotlib.use("Agg")

@@ -1,4 +1,5 @@
-"""Phase 8: item-based collaborative filtering on binary purchases."""
+"""Item-based collaborative filtering on binary purchases."""
+import argparse
 import json
 
 import joblib
@@ -18,6 +19,10 @@ class ItemRecommender:
 
     def fit(self, interactions: pd.DataFrame, neighbours: int = NEIGHBOURS) -> "ItemRecommender":
         pairs = interactions[["CustomerID", "StockCode"]].drop_duplicates()
+        if pairs.empty or pairs.isna().any().any():
+            raise ValueError("Expected non-empty customer-product interactions without missing IDs.")
+        if neighbours < 1:
+            raise ValueError("neighbours must be positive.")
         u, users = pd.factorize(pairs["CustomerID"])
         i, items = pd.factorize(pairs["StockCode"])
         self.users = pd.Index(users.astype(int))
@@ -69,6 +74,8 @@ def time_split(df: pd.DataFrame, cutoff: pd.Timestamp = CUTOFF) -> tuple[pd.Data
 
 
 def ranking_metrics(recommended: list, relevant: set, k: int = K) -> dict[str, float]:
+    if k <= 0 or not relevant:
+        raise ValueError("k must be positive and relevant products must not be empty.")
     hits = [1 if item in relevant else 0 for item in recommended[:k]]
     dcg = sum(h / np.log2(r + 2) for r, h in enumerate(hits))
     ideal = sum(1 / np.log2(r + 2) for r in range(min(k, len(relevant))))
@@ -104,10 +111,15 @@ def evaluate(model: ItemRecommender, test: pd.DataFrame, new_only: bool) -> pd.D
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cutoff", default=str(CUTOFF.date()), help="First date in the test set (YYYY-MM-DD).")
+    args = parser.parse_args()
     data = pd.read_pickle(PROCESSED_DIR / "interactions.pkl.gz")
     data["CustomerID"] = data["CustomerID"].astype(int)
     data["StockCode"] = data["StockCode"].astype(str)
-    train, test = time_split(data)
+    train, test = time_split(data, pd.Timestamp(args.cutoff))
+    if train.empty or test.empty:
+        raise ValueError("The cutoff must leave both training and test interactions.")
     model = ItemRecommender().fit(train)
     results = pd.concat([evaluate(model, test, True), evaluate(model, test, False)])
     results.round(4).to_csv(REPORTS_DIR / "recommender_evaluation.csv", index=False)
@@ -121,11 +133,13 @@ def main() -> None:
     MODELS_DIR.mkdir(exist_ok=True)
     joblib.dump({"model": final, "names": names}, MODELS_DIR / "recommender.joblib")
 
-    user = int(data["CustomerID"].value_counts().index[10])
+    ranked_users = data["CustomerID"].value_counts().index
+    user = int(ranked_users[min(10, len(ranked_users) - 1)])
+    example_code = "22423" if "22423" in final.items else final.items[0]
     example = {
-        "similar_to_22423": [names[c] for c in final.similar_products("22423", 5)],
-        f"for_customer_{user}": [names[c] for c in final.recommend(user, 5)],
-        "new_customer": [names[c] for c in final.popular_items(5)]}
+        f"similar_to_{example_code}": [names.get(c, c) for c in final.similar_products(example_code, 5)],
+        f"for_customer_{user}": [names.get(c, c) for c in final.recommend(user, 5)],
+        "new_customer": [names.get(c, c) for c in final.popular_items(5)]}
     (REPORTS_DIR / "recommendation_examples.json").write_text(json.dumps(example, indent=2))
     print(json.dumps(example, indent=1))
 

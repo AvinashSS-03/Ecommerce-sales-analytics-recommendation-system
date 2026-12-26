@@ -1,4 +1,4 @@
-"""Phase 10: write a star schema as CSV files for Power BI."""
+"""Write a star schema as CSV files for Power BI."""
 import pandas as pd
 
 from src.config import PROCESSED_DIR, PROJECT_ROOT, REPORTS_DIR

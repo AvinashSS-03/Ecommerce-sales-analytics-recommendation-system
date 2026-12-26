@@ -1,8 +1,4 @@
 -- MySQL 8 schema. Grain: one order_items row per cleaned invoice line.
-DROP TABLE IF EXISTS order_items;
-DROP TABLE IF EXISTS orders;
-DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS customers;
 CREATE TABLE customers (customer_id INT PRIMARY KEY);
 CREATE TABLE products (stock_code VARCHAR(20) PRIMARY KEY, description VARCHAR(255) NOT NULL);
 CREATE TABLE orders (

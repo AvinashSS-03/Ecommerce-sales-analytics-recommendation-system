@@ -20,5 +20,5 @@ PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
 MODELS_DIR = PROJECT_ROOT / "models"
 FIGURES_DIR = REPORTS_DIR / "figures"
 RANDOM_STATE = 42
-# Non-standard codes that are real merchandise (reviewed from the Phase 1 list).
+# Non-standard codes that are real merchandise (reviewed during the data quality assessment).
 KEEP_CODE_PREFIXES = ("DCGS", "PADS")

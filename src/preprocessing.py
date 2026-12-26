@@ -1,4 +1,4 @@
-"""Phase 2: clean the data and create one dataset per analytical purpose."""
+"""Clean the data and create one dataset per analytical purpose."""
 import json
 
 import pandas as pd

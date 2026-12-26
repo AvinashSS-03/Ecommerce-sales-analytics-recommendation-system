@@ -1,4 +1,4 @@
-"""Phase 1: profile the raw data and write a data quality report. Nothing is modified."""
+"""Profile the raw data and write a data quality report. Nothing is modified."""
 from pathlib import Path
 
 import pandas as pd
@@ -64,7 +64,7 @@ def non_standard_codes(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def consistency_checks(df: pd.DataFrame) -> pd.DataFrame:
-    """Checks that decide how the database can be designed in Phase 5."""
+    """Check invoice, product and customer consistency before database loading."""
     invoices = df.groupby("InvoiceNo")[["CustomerID", "InvoiceDate", "Country"]].nunique(dropna=False)
     checks = {
         "Invoices with more than one CustomerID": (invoices["CustomerID"] > 1).sum(),

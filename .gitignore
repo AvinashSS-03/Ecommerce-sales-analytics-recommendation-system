@@ -1,11 +1,36 @@
-.venv/
+# Local environments and Python caches
+.venv*/
+venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+.coverage
+htmlcov/
+
+# Credentials
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data and model artifacts
 data/raw/*
 data/processed/*
 models/*
 !**/.gitkeep
 dashboard/data/
+*.pbix
+*.pbit
+
+# Private study notes
+reports/interview_prep.md
+reports/phase1_guide.md
+reports/phase_guide.md
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

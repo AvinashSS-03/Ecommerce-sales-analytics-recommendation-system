@@ -1,4 +1,4 @@
-"""Phase 12: cleaning, revenue, RFM, clustering, recommender and leakage tests."""
+"""Cleaning, revenue, RFM, clustering, recommender and leakage tests."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -89,3 +89,24 @@ def test_ranking_metrics():
     result = ranking_metrics(["x", "y"], {"y"}, k=2)
     assert result["precision"] == 0.5 and result["recall"] == 1.0
     assert result["ndcg"] == pytest.approx(1 / np.log2(3))
+
+
+def test_invalid_ranking_inputs():
+    with pytest.raises(ValueError):
+        ranking_metrics(["x"], set())
+    with pytest.raises(ValueError):
+        ranking_metrics(["x"], {"x"}, k=0)
+
+
+def test_recommender_rejects_empty_interactions():
+    with pytest.raises(ValueError):
+        ItemRecommender().fit(pd.DataFrame(columns=["CustomerID", "StockCode"]))
+
+
+def test_database_reset_requires_opt_in():
+    from src.load_mysql import check_existing_tables
+
+    with pytest.raises(RuntimeError, match="--reset"):
+        check_existing_tables({"orders", "unrelated_table"}, reset=False)
+    check_existing_tables({"unrelated_table"}, reset=False)
+    check_existing_tables({"orders"}, reset=True)

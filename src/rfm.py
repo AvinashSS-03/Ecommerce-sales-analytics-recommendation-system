@@ -1,4 +1,4 @@
-"""Phase 6: Recency, Frequency, Monetary per customer."""
+"""Recency, Frequency, Monetary per customer."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

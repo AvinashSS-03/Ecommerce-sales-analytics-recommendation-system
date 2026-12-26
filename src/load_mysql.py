@@ -1,9 +1,10 @@
-"""Phase 5: create the schema and load cleaned data with SQLAlchemy."""
+"""Create the schema and load cleaned data with SQLAlchemy."""
+import argparse
 import os
 
 import pandas as pd
 from dotenv import load_dotenv
-from sqlalchemy import URL, Engine, create_engine, text
+from sqlalchemy import URL, Engine, create_engine, inspect, text
 
 from src.config import PROCESSED_DIR, PROJECT_ROOT
 
@@ -35,18 +36,46 @@ def build_tables(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return {"customers": customers, "products": products, "orders": orders, "order_items": items}
 
 
+PROJECT_TABLES = ("order_items", "orders", "products", "customers")
+
+
+def check_existing_tables(existing: set[str], reset: bool) -> None:
+    """Refuse to overwrite project tables unless the caller explicitly opts in."""
+    overlap = existing.intersection(PROJECT_TABLES)
+    if overlap and not reset:
+        raise RuntimeError(
+            f"Existing project tables: {', '.join(sorted(overlap))}. "
+            "Back up your project database, then use --reset to rebuild them."
+        )
+
+
 def main() -> None:
-    engine = get_engine()
-    schema = (PROJECT_ROOT / "sql" / "schema.sql").read_text()
-    lines = [line.split("--")[0] for line in schema.splitlines()]  # strip comments
-    with engine.begin() as connection:
-        for statement in "\n".join(lines).split(";"):
-            if statement.strip():
-                connection.execute(text(statement))
+    parser = argparse.ArgumentParser(description="Load cleaned data into a dedicated MySQL database.")
+    parser.add_argument("--reset", action="store_true", help="Drop and rebuild existing project tables.")
+    args = parser.parse_args()
+
+    # Validate local inputs before connecting or changing tables.
     tables = build_tables(pd.read_pickle(PROCESSED_DIR / "transactions.pkl.gz"))
-    for name, table in tables.items():
-        table.to_sql(name, engine, if_exists="append", index=False, chunksize=5000)
-        print(f"{name}: {len(table):,} rows")
+    schema = (PROJECT_ROOT / "sql" / "schema.sql").read_text(encoding="utf-8")
+    lines = [line.split("--")[0] for line in schema.splitlines()]
+    engine = get_engine()
+    try:
+        check_existing_tables(set(inspect(engine).get_table_names()), args.reset)
+        # MySQL DDL can implicitly commit. Only reset a dedicated, backed-up database.
+        with engine.begin() as connection:
+            if args.reset:
+                for name in PROJECT_TABLES:
+                    connection.execute(text(f"DROP TABLE IF EXISTS {name}"))
+            for statement in "\n".join(lines).split(";"):
+                if statement.strip():
+                    connection.execute(text(statement))
+        # Use one connection and transaction for the data inserts.
+        with engine.begin() as connection:
+            for name, table in tables.items():
+                table.to_sql(name, connection, if_exists="append", index=False, chunksize=5000)
+                print(f"{name}: {len(table):,} rows")
+    finally:
+        engine.dispose()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Phase 4: business questions, charts and measured results."""
+"""Business questions, charts and measured results."""
 import json
 
 import matplotlib

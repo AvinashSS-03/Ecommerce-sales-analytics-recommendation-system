@@ -30,10 +30,15 @@ In a MySQL root session:
 
 Copy .env.example to .env, fill in these values, then:
 
-    python -m src.load_mysql        # WARNING: drops and recreates the four tables
+    python -m src.load_mysql        # First load; refuses to overwrite existing project tables
     python -m src.run_queries
 
-Or both pipeline and database: python run_pipeline.py --with-db
+To reload existing project tables, back up the dedicated database first, then run:
+
+    python -m src.load_mysql --reset
+
+Or run both pipeline and database: `python run_pipeline.py --with-db`.
+To explicitly reset the database during that run, add `--reset-db`. MySQL DDL is not fully transactional.
 
 ## 4. App
     streamlit run app.py
@@ -43,8 +48,8 @@ Follow dashboard/powerbi_guide.md.
 
 ## Updating data
 Replace the Excel file (same columns), run the pipeline again, restart Streamlit
-(or clear its cache), refresh Power BI. Review CUTOFF in src/recommender.py and segment names.
+(or clear its cache), refresh Power BI. Review the time split and segment names. To evaluate a different cutoff, run
+`python -m src.recommender --cutoff YYYY-MM-DD` after preprocessing. This regenerates evaluation outputs; record the cutoff with results.
 
 ## Git
-    git init && git add . && git commit -m "feat: end-to-end e-commerce analytics pipeline"
-.gitignore keeps data, models and .env out.
+Keep local credentials, datasets, virtual environments, generated models, and private notes out of Git. Commit only source, tests, documentation and aggregate reports.
